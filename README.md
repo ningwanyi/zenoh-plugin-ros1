@@ -1,151 +1,125 @@
-<img src="https://raw.githubusercontent.com/eclipse-zenoh/zenoh/main/zenoh-dragon.png" height="150">
+# ROS1 bridge for Zenoh 1.10.2 — community adaptation
 
-<!---
-[![CI](https://github.com/eclipse-zenoh/zenoh-plugin-ros1/workflows/Rust/badge.svg)](https://github.com/eclipse-zenoh/zenoh-plugin-ros1/actions?query=workflow%3ARust)
---->
-[![Discussion](https://img.shields.io/badge/discussion-on%20github-blue)](https://github.com/eclipse-zenoh/roadmap/discussions)
-[![Discord](https://img.shields.io/badge/chat-on%20discord-blue)](https://discord.gg/2GJ958VuHs)
-[![License](https://img.shields.io/badge/License-EPL%202.0-blue)](https://choosealicense.com/licenses/epl-2.0/)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+**Status: experimental — ROS1 integration testing pending.**
 
-# Eclipse Zenoh
+This is an unofficial community fork of
+[eclipse-zenoh/zenoh-plugin-ros1](https://github.com/eclipse-zenoh/zenoh-plugin-ros1),
+maintained in [ningwanyi/zenoh-plugin-ros1](https://github.com/ningwanyi/zenoh-plugin-ros1).
+It adapts the beta.2-based ROS1 bridge to a fixed Zenoh **1.10.2** dependency
+set. It is not an Eclipse Foundation release and is not endorsed or
+maintained by the upstream Eclipse Zenoh team.
 
-The Eclipse Zenoh: Zero Overhead Pub/sub, Store/Query and Compute.
+This branch is a development preview, not a production-ready release.
+Upstream binaries, Debian packages and official container images are not
+distribution artifacts of this fork.
 
-Zenoh (pronounce _/zeno/_) unifies data in motion, data at rest and computations. It carefully blends traditional pub/sub with geo-distributed storages, queries and computations, while retaining a level of time and space efficiency that is well beyond any of the mainstream stacks.
+## Scope
 
-Check the website [zenoh.io](http://zenoh.io) and the [roadmap](https://github.com/eclipse-zenoh/roadmap) for more detailed information.
+- Exact Zenoh 1.10.2 direct dependency constraints and a committed lockfile.
+- A pinned Rust compiler and vendored rosrust sources.
+- API compatibility changes for the standalone ROS1 bridge.
+- Native Linux packaging with license files and SHA-256 checksums.
+- Community build checks and optional draft-prerelease automation.
 
--------------------------------
+The bridge forwards serialized ROS1 messages. It does not provide an
+application-specific JSON schema or automatic custom-message decoding.
 
-# ROS1 to Zenoh Bridge plugin
+## Compatibility with upstream
 
-:point_right: **Install latest release:** see [below](#how-to-install-it)
+The maintenance branch is based on the beta.2 source distribution, with
+selected upstream fixes retained. It does **not** incorporate every feature
+from the current upstream default branch.
 
-:point_right: **Docker image:** see [below](#docker-image)
+In particular, this preview retains the beta.2 key layout:
 
-:point_right: **Build "main" branch:** see [below](#how-to-build-it)
-
-## Background
-
-ROS1 is a well-known mature platform for building robotic systems. Despite the fact that next generation of ROS - ROS2 is released long time ago, many developers still prefer using ROS1. In order to integrate ROS1 systems to Zenoh infrastructure, [as it was done for DDS/ROS2](https://github.com/eclipse-zenoh/zenoh-plugin-dds), ROS1 to Zenoh Bridge was designed.
-
-## How to install it
-
-To install the latest release of either the ROS1 plugin for the Zenoh router, either the `zenoh-bridge-ros1` standalone executable, you can do as follows:
-
-### Manual installation (all platforms)
-
-All release packages can be downloaded from:
-
-- [https://download.eclipse.org/zenoh/zenoh-plugin-ros1/latest/](https://download.eclipse.org/zenoh/zenoh-plugin-ros1/latest/)
-
-Each subdirectory has the name of the Rust target. See the platforms each target corresponds to on [https://doc.rust-lang.org/stable/rustc/platform-support.html](https://doc.rust-lang.org/stable/rustc/platform-support.html)
-
-Choose your platform and download:
-
-- the `zenoh-plugin-ros1-<version>-<platform>.zip` file for the plugin.
-  Then unzip it in the same directory than `zenohd` or to any directory where it can find the plugin library (e.g. /usr/lib)
-- the `zenoh-bridge-ros1-<version>-<platform>.zip` file for the standalone executable.
-  Then unzip it where you want, and run the extracted `zenoh-bridge-ros1` binary.
-
-### Linux Debian
-
-Add Eclipse Zenoh private repository to the sources list:
-
-```bash
-echo "deb [trusted=yes] https://download.eclipse.org/zenoh/debian-repo/ /" | sudo tee -a /etc/apt/sources.list > /dev/null
-sudo apt update
+```text
+<hex(datatype)>/<md5>/<topic-without-leading-slash>
 ```
 
-Then either:
+The later upstream bridge-namespace key segment and `--bridge_namespace`
+option are not included. Do not assume wire-level compatibility with
+bridges configured to use the later namespaced layout.
 
-- install the plugin with: `sudo apt install zenoh-plugin-ros1`.
-- install the standalone executable with: `sudo apt install zenoh-bridge-ros1`.
+## Validation status
 
-## How to build it
+The earlier local migration produced an executable reporting 1.10.2 and
+recorded a successful session with a Zenoh 1.10.2 router. Those checks did
+not include a running ROS master and do not establish end-to-end correctness.
 
-> :warning: **WARNING** :warning: : As Rust doesn't have a stable ABI, the plugins should be
-built with the exact same Rust version than `zenohd`, and using for `zenoh` dependency the same version (or commit number) than 'zenohd'.
-Otherwise, incompatibilities in memory mapping of shared types between `zenohd` and the library can lead to a `"SIGSEV"` crash.
->
+For this maintenance branch:
 
-In order to build the ROS1 to Zenoh Bridge, you need first to install the following dependencies:
+- Linux x86-64 offline dependency resolution has been checked.
+- Build validation and its limitations are recorded in `VALIDATION.md`.
+- Real ROS1 discovery, bidirectional topics, services, custom messages and
+  reconnect behavior still require integration testing.
+- Robot operating-system and glibc compatibility remain to be verified.
 
-- [Rust](https://www.rust-lang.org/tools/install). If you already have the Rust toolchain installed, make sure it is up-to-date with:
+Dependency locking improves repeatability; bit-for-bit reproducible builds
+and production reliability are not claimed.
 
-   ```bash
-   rustup update
-   ```
+## Build from source
 
-- On Linux, make sure the `llvm` and `clang` development packages are installed:
-  - on Debians do: `sudo apt install llvm-dev libclang-dev`
-  - on CentOS or RHEL do: `sudo yum install llvm-devel clang-devel`
-  - on Alpine do: `apk install llvm11-dev clang-dev`
+Use the `community/zenoh-1.10.2` branch. Install Rust/rustup, a C/C++ compiler,
+CMake and pkg-config. `rust-toolchain.toml` selects the pinned compiler.
+The rosrust sources are included; no submodule initialization is required.
 
-Once these dependencies are in place, you may clone the repository on your machine:
-
-```bash
-git clone https://github.com/eclipse-zenoh/zenoh-plugin-ros1.git
+```sh
+git clone --branch community/zenoh-1.10.2 https://github.com/ningwanyi/zenoh-plugin-ros1.git
 cd zenoh-plugin-ros1
-cargo build --release
+cargo build --locked --release -p zenoh-bridge-ros1
+./target/release/zenoh-bridge-ros1 --version
 ```
 
-The standalone executable binary `zenoh-bridge-ros1` and a plugin shared library (`*.so` on Linux, `*.dylib` on Mac OS, `*.dll` on Windows) to be dynamically
-loaded by the zenoh router `zenohd` will be generated in the `target/release` subdirectory.
+The branch becomes available remotely only after the maintainer pushes it.
 
-## Docker image
+## Run the native bridge
 
-The **`zenoh-bridge-ros1`** standalone executable is also available as a [Docker images](https://hub.docker.com/r/eclipse/zenoh-bridge-ros1/tags?page=1&ordering=last_updated) for both amd64 and arm64. To get it, do:
+Start your ROS master and configure the ROS network first. The bridge must
+reach both the master and the TCPROS addresses advertised by ROS nodes.
 
-- `docker pull eclipse/zenoh-bridge-ros1:latest` for the latest release
-- `docker pull eclipse/zenoh-bridge-ros1:main` for the main branch version (nightly build)
-
-Usage: **`docker run --init --net host eclipse/zenoh-bridge-ros1`**
-It supports the same command line arguments than the `zenoh-bridge-ros1` (see below or check with `-h` argument).
-
-## A quick test with built-in examples
-
-If you want to run examples or tests, you need to install ROS1:
-
-```bash
-sudo apt install -y ros-base
+```sh
+export ROS_MASTER_URI=http://127.0.0.1:11311
+./target/release/zenoh-bridge-ros1 \
+  -m client -e tcp/ROUTER_IP:7447 --no-multicast-scouting
 ```
 
-There is a set of example utilities illustrating bridge in operation.
-Here is a description on how to configure the following schema:
+Replace `ROUTER_IP` with your router's address. Set `ROS_IP` or `ROS_HOSTNAME`
+when required. Do not expose an unauthenticated router to the public Internet.
 
-```raw
-_____________________________                           ________________________________
-|                           |                           |                              |
-|        rosmaster_1        |                           |         rosmaster_2          |
-|                           |                           |                              |
-| ros1_publisher -> zenoh-bridge-ros1 -> zenoh -> zenoh-bridge-ros1 -> ros1_subscriber |
-|___________________________|                           |______________________________|
+Prefer the standalone executable. Loading a separately compiled dynamic
+plugin into a router requires compatible Rust ABI and build features;
+matching version strings alone is insufficient.
+
+## Native packaging
+
+```sh
+sh scripts/package.sh
+(cd dist && sha256sum -c *.sha256)
 ```
 
-```bash
-# build the bridge from source
-cargo build -p zenoh-bridge-ros1
-cd target/debug/
-# terminal 1:
-./zenoh-bridge-ros1 --with_rosmaster true --ros_master_uri http://localhost:10000
-# terminal 2:
-./zenoh-bridge-ros1 --with_rosmaster true --ros_master_uri http://localhost:10001
-# terminal 3:
-ROS_MASTER_URI=http://localhost:10000 rostopic pub /topic std_msgs/String -r 1 test_message
-# terminal 4:
-ROS_MASTER_URI=http://localhost:10001 rostopic echo /topic
-```
+The default packaging target is Linux x86-64. Artifacts are written to
+`dist/` and are not committed. The script does not publish anything.
+ARM64 is not currently part of the release validation matrix.
 
-Once completed, you will see the following exchange between ROS1 publisher and subscriber:
-<img src="ros_pubsub.png">
+Docker configuration and container publication are out of scope. Inherited
+upstream Dockerfiles are unchanged and are not validated for this preview.
 
-## Implementation
+## Documentation
 
-Currently, ROS1 to Zenoh Bridge is based on [rosrust library fork](https://github.com/ZettaScaleLabs/rosrust). Some limitations are applied due to rosrust's implementation details, and we are re-engineering rosrust to overcome this
+- `MIGRATION-1.10.2.md`: migration details and compatibility boundaries.
+- `FORK.md`: source provenance and community maintenance scope.
+- `VALIDATION.md`: checks performed and remaining verification work.
+- `PUBLISH.md`: review, commit, tag and draft-release procedure.
+- `CHANGELOG.md`: community changes and known limitations.
 
-## Limitations
+No stable release is claimed. Run build checks and real ROS1 integration
+tests before considering any production deployment or stable release tag.
 
-- all topic names are bridged as-is
-- there is a performance impact coming from rosrust
+## License and attribution
+
+The original project and this adaptation use **EPL-2.0 OR Apache-2.0**.
+See `LICENSE`, `NOTICE.md` and the source copyright headers. Vendored
+dependencies retain their own licenses, including `rosrust/LICENSE`.
+
+Eclipse and Zenoh names and logos are trademarks of their respective
+owners. This fork does not imply official affiliation or endorsement.

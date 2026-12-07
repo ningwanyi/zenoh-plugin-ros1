@@ -101,9 +101,6 @@ r#"--ros_name=[String]   'A bridge node's name for ROS1, the default is "ros1_to
 r#"--ros_namespace=[String]   'A bridge's namespace in terms of ROS1, the default is empty'"#
         ))
         .arg(Arg::from_usage(
-r#"--bridge_namespace=[String]   'A bridge's namespace in terms of zenoh keys, the default is "*", the wildcard namespace'"#
-        ))
-        .arg(Arg::from_usage(
 r#"--with_rosmaster=[bool]   'Start rosmaster with the bridge, the default is "false"'"#
         ))
         .arg(Arg::from_usage(
@@ -216,7 +213,7 @@ The configuration only takes effect if running as a dynamic plugin, which can no
     // NOTE: only if args.occurrences_of()>0 to avoid overriding config with the default arg value
     if args.occurrences_of("id") > 0 {
         config
-            .set_id(ZenohId::from_str(args.value_of("id").unwrap()).unwrap())
+            .set_id(Some(ZenohId::from_str(args.value_of("id").unwrap()).unwrap()))
             .unwrap();
     }
     if args.occurrences_of("mode") > 0 {

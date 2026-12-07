@@ -53,7 +53,7 @@ strum = { workspace = true }
 strum_macros = { workspace = true }
 duration-string = { workspace = true }
 zenoh = { workspace = true }
-zenoh-config = { workspace = true }
+zenoh-config = { version = "=1.10.2", features = ["unstable"] }
 zenoh-plugin-trait = { workspace = true }
 hex = { workspace = true }
 xml-rpc = { workspace = true }
@@ -75,4 +75,4 @@ maintainer = "zenoh-dev@eclipse.org"
 copyright = "2017, 2022 ZettaScale Technology Inc."
 section = "net"
 license-file = ["../LICENSE", "0"]
-depends = "zenohd (=1.0.0~dev-1)"
+depends = "zenohd (=1.10.2)"
